@@ -10,15 +10,9 @@ IRON_5 = (0.40, 0.56)
 IRON_6 = (0.33, 0.60)
 IRON_7 = (0.27, 0.65)
 
-CLUBS = {
-    "Driver": DRIVER,
-    "Wood 3": WOOD_3,
-    "Wood 4": WOOD_4,
-    "Wood 5": WOOD_5,
-    "Iron 5": IRON_5,
-    "Iron 6": IRON_6,
-    "Iron 7": IRON_7,
-}
+CLUB_NAMES = ["Driver", "Wood 3", "Wood 4", "Wood 5", "Iron 5", "Iron 6", "Iron 7"]
+CLUB_STATS = [DRIVER, WOOD_3, WOOD_4, WOOD_5, IRON_5, IRON_6, IRON_7]
+CLUBS = {name: stats for name, stats in zip(CLUB_NAMES, CLUB_STATS)}
 
 MAX_POWER = 15
 POWER_PER_FRAME = 0.25  # full power after 60 frames of holding the swing

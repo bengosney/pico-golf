@@ -3,7 +3,7 @@ from actor import GRAVITY, load_sheet
 from ball import Ball
 from debug import render_debug
 from level import COLUMNS, LEVEL_SIZE, SCREEN_SIZE, SPRITE_SIZE, heights
-from player import Player
+from player import CLUB_STATS, Player
 from ui import UI
 
 CELLS = SPRITE_SIZE // 8  # sprite() counts in 8x8 cells
@@ -67,6 +67,14 @@ def update(tick):
         player.charge()
     elif player.power:
         player.hit_ball([ball for ball in actors if isinstance(ball, Ball)])
+
+    if pressed(UP):
+        current = CLUB_STATS.index(player.club)
+        player.club = CLUB_STATS[(current + 1) % len(CLUB_STATS)]
+
+    if pressed(DOWN):
+        current = CLUB_STATS.index(player.club)
+        player.club = CLUB_STATS[(current - 1) % len(CLUB_STATS)]
 
     player.move(distance)
     if distance:
