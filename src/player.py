@@ -1,4 +1,6 @@
 from actor import Actor
+from ball import Ball
+from debug import debug_event
 from level import ground_at
 
 
@@ -37,3 +39,10 @@ class Player(Actor):
 
         if self.vy < 0:
             self.action = "jump"
+
+    def hit_ball(self, balls: list[Ball]):
+        width = self.width() + balls[0].width()
+        for ball in balls:
+            distance = self.distance_to(ball)
+            if distance < width:
+                ball += (5, -5)

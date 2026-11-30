@@ -56,6 +56,8 @@ def update(tick):
         actors.append(Ball(player.x, player.y))
     if pressed(X):
         actors.append(Ball(CHAR_SCREEN_CENTER + 10))
+    if pressed(B):
+        player.hit_ball([ball for ball in actors if isinstance(ball, Ball)])
     player.move(distance)
     if distance:
         player.blit_flags = distance < 0
