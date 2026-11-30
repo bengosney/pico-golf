@@ -1,5 +1,4 @@
 from level import LEVEL_WIDTH, SCREEN_SIZE, SPRITE_SIZE, ground_at
-from utils import Clamped
 
 GRAVITY = 1
 MAX_STEP_UP = SPRITE_SIZE // 2
@@ -26,9 +25,6 @@ class Actor:
 
     MAX_VELOCITY = 100
 
-    vx = Clamped(MAX_VELOCITY)
-    vy = Clamped(MAX_VELOCITY)
-
     def __init__(self, art, x, y=None):
         self.art = art
         self.sheet = load_sheet(art.SHEET, art.SHEET_WIDTH, art.SHEET_HEIGHT)
@@ -38,6 +34,8 @@ class Actor:
         self.last_on_ground = 0
         self.bounce = 1
         self.friction = 0
+        self.vx = 0
+        self.vy = 0
 
     def ground_under(self, x):
         return ground_at(x, self.art.FRAME_WIDTH)
