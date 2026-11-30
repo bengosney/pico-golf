@@ -1,7 +1,7 @@
 import adventurer
 from actor import GRAVITY, load_sheet
 from ball import Ball
-from debug import render_debug, debug
+from debug import render_debug
 from level import COLUMNS, LEVEL_SIZE, SCREEN_SIZE, SPRITE_SIZE, heights
 from player import Player
 
@@ -15,7 +15,9 @@ CHAR_FOOT_INSET = 3  # the frame is wider than the character's feet
 level_tiles = load_sheet("tileset.16bpp")
 spritesheet(level_tiles)
 
-player = Player(adventurer, CHAR_SCREEN_CENTER, action="walk", foot_inset=CHAR_FOOT_INSET)
+player = Player(
+    adventurer, CHAR_SCREEN_CENTER, action="walk", foot_inset=CHAR_FOOT_INSET
+)
 ball = Ball(CHAR_SCREEN_CENTER + 10)
 actors = [player, ball]
 camera_x = 0
@@ -39,9 +41,11 @@ def create_strip() -> Buffer:
 
     return column_strip
 
+
 column_strip = create_strip()
 
-buttons_held = {B:0,A:0,X:0,Y:0}
+buttons_held = {B: 0, A: 0, X: 0, Y: 0}
+
 
 def update(tick):
     global camera_x
@@ -90,12 +94,21 @@ def draw(tick):
         height = heights[height_index]
         x = column * SPRITE_SIZE - offset_x
         crop = max(0, -x)
-        blit(column_strip, crop, 0, SPRITE_SIZE - crop, SCREEN_SIZE - height, x + crop, height)
+        blit(
+            column_strip,
+            crop,
+            0,
+            SPRITE_SIZE - crop,
+            SCREEN_SIZE - height,
+            x + crop,
+            height,
+        )
 
     ## Actors
     for actor in actors:
         actor.draw(tick, camera_x)
 
     render_debug()
+
 
 start()

@@ -2,18 +2,19 @@ from actor import Actor
 from equipment import ball_golf
 from level import ground_at
 
-EDGE_ROLL = .1
+EDGE_ROLL = 0.1
 MAX_ROLL = 1
 MIN_BOUNCE = 1.5
+
 
 class Ball(Actor):
     def __init__(self, x, y=None):
         art = ball_golf
         y = y or -art.FRAME_HEIGHT
         super().__init__(art, x, y)
-        self.vx = .75
-        self.bounce = .5
-        self.friction = .2
+        self.vx = 0.75
+        self.bounce = 0.5
+        self.friction = 0.2
 
     def update(self):
         was_on_ground = self.is_on_ground()

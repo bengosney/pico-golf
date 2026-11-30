@@ -10,7 +10,11 @@ their original resolution. Each one is usable as an Actor's art.
 import argparse
 from pathlib import Path
 
-from character import CELL_SIZE, SHEET_WIDTH, write_pixels
+from character import (  # ty: ignore[unresolved-import]
+    CELL_SIZE,
+    SHEET_WIDTH,
+    write_pixels,
+)
 from PIL import Image
 
 
@@ -18,7 +22,9 @@ def cells(pixels: int) -> int:
     return -(-pixels // CELL_SIZE)
 
 
-def place_items(items: dict[str, Image.Image]) -> tuple[dict[str, tuple[int, int]], int]:
+def place_items(
+    items: dict[str, Image.Image],
+) -> tuple[dict[str, tuple[int, int]], int]:
     """Lay items out in rows on the cell grid, returning their cells and the rows used."""
     cells_per_row = SHEET_WIDTH // CELL_SIZE
     placed = {}
