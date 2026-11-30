@@ -1,3 +1,5 @@
+import math
+
 from level import LEVEL_WIDTH, SCREEN_SIZE, SPRITE_SIZE, ground_at
 
 GRAVITY = 1
@@ -36,6 +38,37 @@ class Actor:
         self.friction = 0
         self.vx = 0
         self.vy = 0
+
+    def centre(self) -> tuple[float, float]:
+        return (
+            self.x + self.width() / 2,
+            self.y + self.height() / 2,
+        )
+
+    def distance_to(self, other: "Actor") -> float:
+        """Distance between centres, the short way round the looping level."""
+        x, y = self.centre()
+        other_x, other_y = other.centre()
+        dx = (other_x - x) % LEVEL_WIDTH
+        if dx > LEVEL_WIDTH / 2:
+            dx -= LEVEL_WIDTH
+        return math.sqrt(dx * dx + (other_y - y) ** 2)
+
+    def __add__(self, velocity: tuple[float, float]) -> "Actor":
+        """Push the actor: actor += (vx, vy) adds to its velocity."""
+        vx, vy = velocity
+        self.vx += vx
+        self.vy += vy
+        return self
+
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__} - {round(self.x)},{round(self.y)}"
+
+    def width(self) -> int:
+        return self.art.FRAME_WIDTH
+
+    def height(self) -> int:
+        return self.art.FRAME_HEIGHT
 
     def ground_under(self, x):
         return ground_at(x, self.art.FRAME_WIDTH)
