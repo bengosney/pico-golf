@@ -4,6 +4,7 @@ from ball import Ball
 from debug import render_debug
 from level import COLUMNS, LEVEL_SIZE, SCREEN_SIZE, SPRITE_SIZE, heights
 from player import Player
+from ui import UI
 
 CELLS = SPRITE_SIZE // 8  # sprite() counts in 8x8 cells
 
@@ -18,6 +19,7 @@ spritesheet(level_tiles)
 player = Player(
     adventurer, CHAR_SCREEN_CENTER, action="walk", foot_inset=CHAR_FOOT_INSET
 )
+ui = UI()
 ball = Ball(CHAR_SCREEN_CENTER + 10)
 actors = [player, ball]
 camera_x = 0
@@ -105,6 +107,8 @@ def draw(tick):
         actor.draw(tick, camera_x)
 
     render_debug()
+
+    ui.draw(player)
 
 
 start()
