@@ -3,7 +3,7 @@ from equipment import ball_golf
 from level import ground_at
 
 EDGE_ROLL = .1
-
+MIN_BOUNCE = 1.5
 
 class Ball(Actor):
     def __init__(self, x, y=None):
@@ -15,7 +15,16 @@ class Ball(Actor):
         self.friction = .01
 
     def update(self):
+        was_on_ground = self.is_on_ground()
+        landing_speed = self.vy
+
         super().update()
+
+        if self.is_on_ground() and not was_on_ground:
+            if landing_speed > MIN_BOUNCE:
+                self.vy = -landing_speed * self.bounce
+            self.vx *= (1 + self.bounce) / 2
+
         if self.is_on_ground():
             width = self.art.FRAME_WIDTH
             feet = self.y + self.art.FRAME_HEIGHT
