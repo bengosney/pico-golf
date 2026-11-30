@@ -1,4 +1,5 @@
 from level import LEVEL_WIDTH, SCREEN_SIZE, SPRITE_SIZE, ground_at
+from utils import Clamped
 
 GRAVITY = 1
 MAX_STEP_UP = SPRITE_SIZE // 2
@@ -23,14 +24,17 @@ class Actor:
     for scenery that stays where it was put.
     """
 
+    MAX_VELOCITY = 100
+
+    vx = Clamped(MAX_VELOCITY)
+    vy = Clamped(MAX_VELOCITY)
+
     def __init__(self, art, x, y=None):
         self.art = art
         self.sheet = load_sheet(art.SHEET, art.SHEET_WIDTH, art.SHEET_HEIGHT)
         self.blit_flags = 0
         self.x = float(x)
         self.y = float(y or self.ground_under(x) - art.FRAME_HEIGHT)
-        self.vx = 0
-        self.vy = 0
         self.last_on_ground = 0
         self.bounce = 1
         self.friction = 0
