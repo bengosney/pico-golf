@@ -1,5 +1,8 @@
 from actor import Actor
 from equipment import ball_golf
+from level import ground_at
+
+EDGE_ROLL = .1
 
 
 class Ball(Actor):
@@ -10,3 +13,13 @@ class Ball(Actor):
         self.vx = .75
         self.bounce = .5
         self.friction = .01
+
+    def update(self):
+        super().update()
+        if self.is_on_ground():
+            width = self.art.FRAME_WIDTH
+            feet = self.y + self.art.FRAME_HEIGHT
+            if ground_at(self.x + width / 2, 1) > feet:
+                left = ground_at(self.x, 1)
+                right = ground_at(self.x + width - 1, 1)
+                self.vx += EDGE_ROLL if right > left else -EDGE_ROLL
