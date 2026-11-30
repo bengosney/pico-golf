@@ -52,6 +52,10 @@ def update(tick):
 
     if pressed(A):
         player.jump(CHAR_JUMP)
+    if pressed(Y):
+        actors.append(Ball(player.x, player.y))
+    if pressed(X):
+        actors.append(Ball(CHAR_SCREEN_CENTER + 10))
     player.move(distance)
     if distance:
         player.blit_flags = distance < 0
