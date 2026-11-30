@@ -44,8 +44,6 @@ def create_strip() -> Buffer:
 
 column_strip = create_strip()
 
-buttons_held = {B: 0, A: 0, X: 0, Y: 0}
-
 
 def update(tick):
     global camera_x
@@ -64,11 +62,9 @@ def update(tick):
         actors.append(Ball(CHAR_SCREEN_CENTER + 10))
 
     if button(B):
-        buttons_held[B] += 1
-    elif buttons_held[B] > 0:
-        balls = [ball for ball in actors if isinstance(ball, Ball)]
-        player.hit_ball(buttons_held[B], balls)
-        buttons_held[B] = 0
+        player.charge()
+    elif player.power:
+        player.hit_ball([ball for ball in actors if isinstance(ball, Ball)])
 
     player.move(distance)
     if distance:

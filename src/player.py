@@ -12,6 +12,9 @@ IRON_7 = (0.27, 0.65)
 
 CLUBS = [DRIVER, WOOD_3, WOOD_4, WOOD_5, IRON_5, IRON_6, IRON_7]
 
+MAX_POWER = 15
+POWER_PER_FRAME = 0.25  # full power after 60 frames of holding the swing
+
 
 class Player(Actor):
     """An actor that walks and jumps, picking its animation from what it's doing."""
@@ -21,6 +24,7 @@ class Player(Actor):
         self.foot_inset = foot_inset  # for frames wider than the character's feet
         self.foot_width = art.FRAME_WIDTH - 2 * foot_inset
         self.club = DRIVER
+        self.power = 0.0  # builds up while the swing button is held
         super().__init__(art, x)  # places the player using ground_under
 
     def ground_under(self, x):
@@ -50,13 +54,14 @@ class Player(Actor):
         if self.vy < 0:
             self.action = "jump"
 
-    def hit_ball(self, power: int, balls: list[Ball]):
+    def charge(self):
+        self.power = min(MAX_POWER, self.power + POWER_PER_FRAME)
+
+    def hit_ball(self, balls: list[Ball]):
+        power = int(self.power)
+        self.power = 0.0
         width = self.width() + balls[0].width()
         for ball in balls:
             distance = self.distance_to(ball)
             if distance < width:
-                adjusted_power = min(15, power // 4)
-                ball += (
-                    adjusted_power * self.club[0],
-                    -(adjusted_power * self.club[1]),
-                )
+                ball += (power * self.club[0], -(power * self.club[1]))
