@@ -13,7 +13,7 @@ class Ball(Actor):
         super().__init__(art, x, y)
         self.vx = .75
         self.bounce = .5
-        self.friction = .01
+        self.friction = .2
 
     def update(self):
         was_on_ground = self.is_on_ground()
