@@ -58,7 +58,7 @@ class Actor:
             self.vx = -self.vx * self.bounce
 
         if self.is_on_ground() and self.vx:
-            slow = min(self.friction, self.vx)
+            slow = min(self.friction, abs(self.vx))
             self.vx -= slow if self.vx > 0 else -slow
 
         if abs(self.vx) < 0.1:
