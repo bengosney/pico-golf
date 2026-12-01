@@ -8,7 +8,7 @@ SRC := $(wildcard src/*.py)
 ASSETS := $(sort $(wildcard assets/*) assets/tileset.16bpp)
 DEPLOY_LOG := deploy.log
 
-.PHONY: deploy redeploy run ls repl reset help
+.PHONY: deploy redeploy run ls repl reset help assets
 
 ## Copy files changed since the last deploy to the PicoSystem
 deploy: $(DEPLOY_LOG)
@@ -42,6 +42,16 @@ reset:
 ## Show this help
 help:
 	@awk '/^## / { desc = substr($$0, 4); next } /^[a-z-]+:/ && desc { sub(/:.*/, ""); printf "%-8s %s\n", $$0, desc } { desc = "" }' $(MAKEFILE_LIST)
+
+## Rebuild the sprite sheets and their modules
+assets: assets/tileset.16bpp assets/adventurer.16bpp assets/equipment.16bpp
+
+
+assets/adventurer.16bpp src/adventurer.py &: tools/character.py $(wildcard raw_assets/adventurer/*.png)
+	uv run tools/character.py raw_assets/adventurer
+
+assets/equipment.16bpp src/equipment.py &: tools/equipment.py tools/character.py $(wildcard raw_assets/equipment/*.png)
+	uv run tools/equipment.py raw_assets/equipment
 
 tileset/tileset.16bpp: tileset.toml
 	$(TILEGEN) generate
