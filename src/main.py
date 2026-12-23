@@ -4,7 +4,7 @@ from debug import render_debug
 from level import COLUMNS, LEVEL_SIZE, SCREEN_SIZE, SPRITE_SIZE, heights
 from player import CLUB_STATS, Player
 from prop import load_sheet
-from props.tree import Tree
+from props.foliage import Bush, Tree
 from sprites.adventurer import adventurer
 from ui import UI
 
@@ -23,7 +23,8 @@ ui = UI()
 ball = Ball(CHAR_SCREEN_CENTER + 10)
 
 tree = Tree(48)
-actors = [tree, player, ball]
+bush = Bush(48)
+actors = [tree, bush, player, ball]
 camera_x = 0
 
 

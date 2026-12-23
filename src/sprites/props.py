@@ -3,8 +3,9 @@
 from sprite import Sprite
 
 SHEET = "props.16bpp"
-SHEET_HEIGHT = 16
+SHEET_HEIGHT = 96
 
 ball_golf = Sprite(SHEET, SHEET_HEIGHT, 8, 8, {"idle": (0, 1, 2, 3)})
-golf_club = Sprite(SHEET, SHEET_HEIGHT, 11, 10, {"idle": (4,)})
-tree = Sprite(SHEET, SHEET_HEIGHT, 16, 16, {"idle": (6,)})
+bush = Sprite(SHEET, SHEET_HEIGHT, 32, 32, {"idle": (4,)})
+golf_club = Sprite(SHEET, SHEET_HEIGHT, 11, 10, {"idle": (8,)})
+tree = Sprite(SHEET, SHEET_HEIGHT, 64, 64, {"idle": (64,)})
