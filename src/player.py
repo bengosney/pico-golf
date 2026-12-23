@@ -88,4 +88,4 @@ class Player(Actor):
         for ball in balls:
             distance = self.distance_to(ball)
             if distance < width:
-                ball += (power * self.club[0], -(power * self.club[1]))
+                ball += (self.facing * power * self.club[0], -(power * self.club[1]))
