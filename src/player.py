@@ -30,7 +30,6 @@ class Player(Actor):
         self.power = 0.0  # builds up while the swing button is held
         self._facing = 1  # 1 for right, -1 for left
         self.last_turned = 0  # frames since facing last changed
-        self.held = 0  # frames left or right has been held
         self.walked = 0  # frames since starting to walk
         super().__init__(art, x, action=action)  # places the player using ground_under
 
@@ -60,10 +59,8 @@ class Player(Actor):
         was_standing = self.last_idle == 0
         self.last_turned += 1
         if distance:
-            self.held += 1
             self.facing = 1 if distance > 0 else -1
-        elif self.held:
-            self.held = 0
+            self.power = 0
 
         walking = distance and (not was_standing or self.last_turned >= TURN_DELAY)
         if walking:
@@ -79,7 +76,8 @@ class Player(Actor):
             self.action = "jump"
 
     def charge(self):
-        self.power = min(MAX_POWER, self.power + POWER_PER_FRAME)
+        if self.last_idle <= 4:
+            self.power = min(MAX_POWER, self.power + POWER_PER_FRAME)
 
     def hit_ball(self, balls: list[Ball]):
         power = int(self.power)
