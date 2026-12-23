@@ -18,7 +18,7 @@ It is **not** covered by the GPL.
 | File | Source images |
 | --- | --- |
 | `assets/adventurer.16bpp` | `raw_assets/adventurer/adventurer_*.png` |
-| `assets/equipment.16bpp` | `raw_assets/equipment/ball_golf.png`, `raw_assets/equipment/golf_club.png` |
+| `assets/props.16bpp` | `raw_assets/props/ball_golf.png`, `raw_assets/props/golf_club.png` |
 
 Kenney's assets don't require attribution, but thanks anyway!
 

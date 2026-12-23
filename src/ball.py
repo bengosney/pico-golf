@@ -1,6 +1,6 @@
 from actor import Actor
 from level import ground_at
-from sprites.equipment import ball_golf
+from sprites.props import ball_golf
 
 EDGE_ROLL = 0.1
 MAX_ROLL = 1

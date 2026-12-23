@@ -8,8 +8,8 @@ PIXELORAMA ?= flatpak run --filesystem=$(CURDIR) com.orama_interactive.Pixeloram
 SRC := $(wildcard src/*.py)
 SPRITES := $(wildcard src/sprites/*.py)
 ASSETS := $(sort $(wildcard assets/*) assets/tileset.16bpp)
-EQUIPMENT_PXO := $(wildcard raw_assets/equipment/*.pxo)
-EQUIPMENT := $(sort $(wildcard raw_assets/equipment/*.png) $(EQUIPMENT_PXO:.pxo=.png) $(EQUIPMENT_PXO:.pxo=.json))
+PROPS_PXO := $(wildcard raw_assets/props/*.pxo)
+PROPS := $(sort $(wildcard raw_assets/props/*.png) $(PROPS_PXO:.pxo=.png) $(PROPS_PXO:.pxo=.json))
 DEPLOY_LOG := deploy.log
 
 .PHONY: deploy redeploy run ls repl reset help assets builtins
@@ -54,14 +54,14 @@ builtins:
 	python3 tools/ruff_builtins.py
 
 ## Rebuild the sprite sheets and their modules
-assets: assets/tileset.16bpp assets/adventurer.16bpp assets/equipment.16bpp
+assets: assets/tileset.16bpp assets/adventurer.16bpp assets/props.16bpp
 
 
 assets/adventurer.16bpp src/sprites/adventurer.py &: tools/character.py $(wildcard raw_assets/adventurer/*.png)
 	uv run tools/character.py raw_assets/adventurer
 
-assets/equipment.16bpp src/sprites/equipment.py &: tools/equipment.py tools/character.py $(EQUIPMENT)
-	uv run tools/equipment.py raw_assets/equipment
+assets/props.16bpp src/sprites/props.py &: tools/props.py tools/character.py $(PROPS)
+	uv run tools/props.py raw_assets/props
 
 raw_assets/%.png raw_assets/%.json: raw_assets/%.pxo
 	$(PIXELORAMA) --headless --quit -- --export --spritesheet --json -o $(CURDIR)/raw_assets/$*.png $(CURDIR)/$<
