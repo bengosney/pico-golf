@@ -23,7 +23,7 @@ ui = UI()
 ball = Ball(CHAR_SCREEN_CENTER + 10)
 
 tree = Tree(48)
-bush = Bush(48)
+bush = Bush(16, 48)
 actors = [tree, bush, player, ball]
 camera_x = 0
 
