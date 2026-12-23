@@ -14,7 +14,7 @@ class Ball(Actor):
         super().__init__(art, x, y)
         self.vx = 0.75
         self.bounce = 0.5
-        self.friction = 0.2
+        self.friction = 0.01
 
     def update(self):
         was_on_ground = self.is_on_ground()
@@ -34,3 +34,5 @@ class Ball(Actor):
                 left = ground_at(self.x, 1)
                 right = ground_at(self.x + width - 1, 1)
                 self.vx += EDGE_ROLL if right > left else -EDGE_ROLL
+
+        self.animation_speed = self.vx * 4

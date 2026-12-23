@@ -38,6 +38,8 @@ class Actor:
         self.friction = 0
         self.vx = 0
         self.vy = 0
+        self.animation_speed = 1
+        self.animation_time = 0.0
 
     def centre(self) -> tuple[float, float]:
         return (
@@ -111,8 +113,12 @@ class Actor:
 
         self.y = feet - self.art.FRAME_HEIGHT
 
-    def draw(self, tick, camera_x):
+    def draw(self, camera_x):
         art = self.art
+        frames = self.current_frames()
+        loop = TICKS_PER_FRAME * len(frames)
+        self.animation_time = (self.animation_time + self.animation_speed) % loop
+
         x = (round(self.x) - camera_x) % LEVEL_WIDTH
         y = round(self.y)
         if x > LEVEL_WIDTH - art.FRAME_WIDTH:
@@ -120,8 +126,8 @@ class Actor:
         if x >= SCREEN_SIZE:
             return
 
-        frames = self.current_frames()
-        frame = frames[tick // TICKS_PER_FRAME % len(frames)]
+        # A tiny negative time can wrap to exactly loop, one past the last frame
+        frame = frames[int(self.animation_time // TICKS_PER_FRAME) % len(frames)]
         per_row = art.SHEET_WIDTH // 8
         sheet_x = frame % per_row * 8
         sheet_y = frame // per_row * 8

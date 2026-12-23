@@ -1,13 +1,17 @@
 # /// script
 # dependencies = ["pillow"]
 # ///
-"""Build a PicoSystem sprite sheet and art module from a folder of single frame PNGs.
+"""Build a PicoSystem sprite sheet and art module from a folder of PNGs.
 
 Unlike tools/character.py the items can be different sizes, and they stay at
 their original resolution. Each one is usable as an Actor's art.
+
+A PNG with a Pixelorama JSON beside it is a horizontal strip of animation
+frames, as exported with --spritesheet --json.
 """
 
 import argparse
+import json
 from pathlib import Path
 
 from character import (  # ty: ignore[unresolved-import]
@@ -22,22 +26,35 @@ def cells(pixels: int) -> int:
     return -(-pixels // CELL_SIZE)
 
 
-def place_items(
-    items: dict[str, Image.Image],
-) -> tuple[dict[str, tuple[int, int]], int]:
-    """Lay items out in rows on the cell grid, returning their cells and the rows used."""
+def load_frames(path: Path) -> list[Image.Image]:
+    image = Image.open(path).convert("RGBA")
+    metadata = path.with_suffix(".json")
+    if not metadata.exists():
+        return [image]
+    width = json.loads(metadata.read_text())["size_x"]
+    return [
+        image.crop((x, 0, x + width, image.height))
+        for x in range(0, image.width, width)
+    ]
+
+
+def place_frames(
+    items: dict[str, list[Image.Image]],
+) -> tuple[dict[str, list[tuple[int, int]]], int]:
+    """Lay frames out in rows on the cell grid, returning their cells and the rows used."""
     cells_per_row = SHEET_WIDTH // CELL_SIZE
-    placed = {}
+    placed: dict[str, list[tuple[int, int]]] = {}
     cell_x = cell_y = row_height = 0
-    for name, image in items.items():
-        wide, high = cells(image.width), cells(image.height)
-        if cell_x + wide > cells_per_row:
-            cell_x = 0
-            cell_y += row_height
-            row_height = 0
-        placed[name] = (cell_x, cell_y)
-        cell_x += wide
-        row_height = max(row_height, high)
+    for name, frames in items.items():
+        for image in frames:
+            wide, high = cells(image.width), cells(image.height)
+            if cell_x + wide > cells_per_row:
+                cell_x = 0
+                cell_y += row_height
+                row_height = 0
+            placed.setdefault(name, []).append((cell_x, cell_y))
+            cell_x += wide
+            row_height = max(row_height, high)
     return placed, cell_y + row_height
 
 
@@ -45,8 +62,8 @@ def write_module(
     path: Path,
     sheet_name: str,
     sheet_height: int,
-    items: dict[str, Image.Image],
-    placed: dict[str, tuple[int, int]],
+    items: dict[str, list[Image.Image]],
+    placed: dict[str, list[tuple[int, int]]],
 ) -> None:
     cells_per_row = SHEET_WIDTH // CELL_SIZE
     lines = [
@@ -58,17 +75,17 @@ def write_module(
         f"    SHEET_WIDTH = {SHEET_WIDTH}",
         f"    SHEET_HEIGHT = {sheet_height}",
         "",
-        "    def __init__(self, width, height, frame):",
+        "    def __init__(self, width, height, *frames):",
         "        self.FRAME_WIDTH = width",
         "        self.FRAME_HEIGHT = height",
-        '        self.ACTIONS = {"idle": (frame,)}',
+        '        self.ACTIONS = {"idle": frames}',
         "",
         "",
     ]
-    for name, image in items.items():
-        cell_x, cell_y = placed[name]
-        frame = cell_x + cell_y * cells_per_row
-        lines.append(f"{name} = Item({image.width}, {image.height}, {frame})")
+    for name, frames in items.items():
+        indexes = ", ".join(str(x + y * cells_per_row) for x, y in placed[name])
+        first = frames[0]
+        lines.append(f"{name} = Item({first.width}, {first.height}, {indexes})")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
 
@@ -88,16 +105,16 @@ def main() -> None:
     for path in paths:
         if not path.stem.isidentifier():
             parser.error(f"{path.name}: the name must work as a Python class name")
-        image = Image.open(path).convert("RGBA")
-        if image.width > SHEET_WIDTH:
+        frames = load_frames(path)
+        if frames[0].width > SHEET_WIDTH:
             parser.error(f"{path.name}: wider than the {SHEET_WIDTH} pixel sheet")
-        items[path.stem] = image
+        items[path.stem] = frames
 
-    placed, rows = place_items(items)
+    placed, rows = place_frames(items)
     sheet = Image.new("RGBA", (SHEET_WIDTH, rows * CELL_SIZE))
-    for name, image in items.items():
-        cell_x, cell_y = placed[name]
-        sheet.paste(image, (cell_x * CELL_SIZE, cell_y * CELL_SIZE))
+    for name, frames in items.items():
+        for image, (cell_x, cell_y) in zip(frames, placed[name]):
+            sheet.paste(image, (cell_x * CELL_SIZE, cell_y * CELL_SIZE))
 
     name = args.source.name
     sheet_name = f"{name}.16bpp"

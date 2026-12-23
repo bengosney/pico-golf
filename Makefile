@@ -3,9 +3,12 @@
 PORT ?= auto
 MPREMOTE := mpremote connect $(PORT)
 TILEGEN := uvx --from git+https://github.com/bengosney/tileset.git tileset
+PIXELORAMA ?= flatpak run --filesystem=$(CURDIR) com.orama_interactive.Pixelorama
 
 SRC := $(wildcard src/*.py)
 ASSETS := $(sort $(wildcard assets/*) assets/tileset.16bpp)
+EQUIPMENT_PXO := $(wildcard raw_assets/equipment/*.pxo)
+EQUIPMENT := $(sort $(wildcard raw_assets/equipment/*.png) $(EQUIPMENT_PXO:.pxo=.png) $(EQUIPMENT_PXO:.pxo=.json))
 DEPLOY_LOG := deploy.log
 
 .PHONY: deploy redeploy run ls repl reset help assets
@@ -50,8 +53,11 @@ assets: assets/tileset.16bpp assets/adventurer.16bpp assets/equipment.16bpp
 assets/adventurer.16bpp src/adventurer.py &: tools/character.py $(wildcard raw_assets/adventurer/*.png)
 	uv run tools/character.py raw_assets/adventurer
 
-assets/equipment.16bpp src/equipment.py &: tools/equipment.py tools/character.py $(wildcard raw_assets/equipment/*.png)
+assets/equipment.16bpp src/equipment.py &: tools/equipment.py tools/character.py $(EQUIPMENT)
 	uv run tools/equipment.py raw_assets/equipment
+
+raw_assets/%.png raw_assets/%.json: raw_assets/%.pxo
+	$(PIXELORAMA) --headless --quit -- --export --spritesheet --json -o $(CURDIR)/raw_assets/$*.png $(CURDIR)/$<
 
 tileset/tileset.16bpp: tileset.toml
 	$(TILEGEN) generate

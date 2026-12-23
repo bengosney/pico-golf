@@ -6,11 +6,11 @@ class Item:
     SHEET_WIDTH = 128
     SHEET_HEIGHT = 16
 
-    def __init__(self, width, height, frame):
+    def __init__(self, width, height, *frames):
         self.FRAME_WIDTH = width
         self.FRAME_HEIGHT = height
-        self.ACTIONS = {"idle": (frame,)}
+        self.ACTIONS = {"idle": frames}
 
 
-ball_golf = Item(8, 8, 0)
-golf_club = Item(11, 10, 1)
+ball_golf = Item(8, 8, 0, 1, 2, 3)
+golf_club = Item(11, 10, 4)

@@ -170,3 +170,6 @@ cython_debug/
 *.png
 .vscode
 tileset
+
+# Exported from the .pxo files by make
+raw_assets/**/*.json

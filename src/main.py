@@ -112,7 +112,7 @@ def draw(tick):
 
     ## Actors
     for actor in actors:
-        actor.draw(tick, camera_x)
+        actor.draw(camera_x)
 
     render_debug()
 
