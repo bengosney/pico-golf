@@ -1,5 +1,5 @@
 from actor import Actor
-from ball import Ball
+from actors.ball import Ball
 from level import ground_at
 
 DRIVER = (0.85, 0.40)

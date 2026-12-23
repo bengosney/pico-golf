@@ -1,5 +1,5 @@
 from actor import GRAVITY, load_sheet
-from ball import Ball
+from actors.ball import Ball
 from debug import render_debug
 from level import COLUMNS, LEVEL_SIZE, SCREEN_SIZE, SPRITE_SIZE, heights
 from player import CLUB_STATS, Player

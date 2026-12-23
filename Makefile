@@ -6,7 +6,8 @@ TILEGEN := uvx --from git+https://github.com/bengosney/tileset.git tileset
 PIXELORAMA ?= flatpak run --filesystem=$(CURDIR) com.orama_interactive.Pixelorama
 
 SRC := $(wildcard src/*.py)
-SPRITES := $(wildcard src/sprites/*.py)
+PACKAGES := $(filter-out __pycache__,$(notdir $(patsubst %/,%,$(wildcard src/*/))))
+PACKAGE_SRC := $(foreach package,$(PACKAGES),$(wildcard src/$(package)/*.py))
 ASSETS := $(sort $(wildcard assets/*) assets/tileset.16bpp)
 PROPS_PXO := $(wildcard raw_assets/props/*.pxo)
 PROPS := $(sort $(wildcard raw_assets/props/*.png) $(PROPS_PXO:.pxo=.png) $(PROPS_PXO:.pxo=.json))
@@ -23,10 +24,12 @@ redeploy:
 	$(MAKE) deploy
 
 # The log's modified time is how make knows which files have changed
-# fs cp flattens paths, so the sprites package is copied into its own folder
-$(DEPLOY_LOG): $(SRC) $(SPRITES) $(ASSETS)
-	$(if $(filter-out $(SPRITES),$?),$(MPREMOTE) fs cp $(filter-out $(SPRITES),$?) :)
-	$(if $(filter $(SPRITES),$?),$(MPREMOTE) exec "import os; 'sprites' in os.listdir() or os.mkdir('sprites')" + fs cp $(filter $(SPRITES),$?) :sprites/)
+# fs cp flattens paths, so each package under src/ is copied into its own folder,
+# all in one connection
+$(DEPLOY_LOG): $(SRC) $(PACKAGE_SRC) $(ASSETS)
+	$(MPREMOTE) exec "import os; [os.mkdir(d) for d in ($(foreach package,$(PACKAGES),'$(package)',)) if d not in os.listdir()]" \
+		$(if $(filter-out $(PACKAGE_SRC),$?),+ fs cp $(filter-out $(PACKAGE_SRC),$?) :) \
+		$(foreach package,$(PACKAGES),$(if $(filter src/$(package)/%,$?),+ fs cp $(filter src/$(package)/%,$?) :$(package)/))
 	@for file in $?; do echo "$$(date '+%F %T') $$file" >> $@; done
 
 ## Deploy changed files and run main.py

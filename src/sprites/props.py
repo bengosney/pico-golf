@@ -7,3 +7,4 @@ SHEET_HEIGHT = 16
 
 ball_golf = Sprite(SHEET, SHEET_HEIGHT, 8, 8, {"idle": (0, 1, 2, 3)})
 golf_club = Sprite(SHEET, SHEET_HEIGHT, 11, 10, {"idle": (4,)})
+tree = Sprite(SHEET, SHEET_HEIGHT, 16, 16, {"idle": (6,)})
