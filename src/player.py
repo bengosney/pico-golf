@@ -16,6 +16,8 @@ CLUBS = {name: stats for name, stats in zip(CLUB_NAMES, CLUB_STATS)}
 
 MAX_POWER = 15
 POWER_PER_FRAME = 0.25  # full power after 60 frames of holding the swing
+TURN_DELAY = 4  # frames to hold a turn from standing before walking
+WALK_RAMP = 6  # frames from starting to walk to full speed
 
 
 class Player(Actor):
@@ -27,7 +29,26 @@ class Player(Actor):
         self.foot_width = art.FRAME_WIDTH - 2 * foot_inset
         self.club = DRIVER
         self.power = 0.0  # builds up while the swing button is held
+        self._facing = 1  # 1 for right, -1 for left
+        self.last_turned = 0  # frames since facing last changed
+        self.held = 0  # frames left or right has been held
+        self.walked = 0  # frames since starting to walk
         super().__init__(art, x)  # places the player using ground_under
+
+    @property
+    def facing(self):
+        return self._facing
+
+    @facing.setter
+    def facing(self, direction):
+        if direction == self._facing:
+            return
+        self._facing = direction
+        self.last_turned = 0
+        if direction < 0:
+            self.blit_flags |= HFLIP
+        else:
+            self.blit_flags &= ~HFLIP
 
     def ground_under(self, x):
         return ground_at(x + self.foot_inset, self.foot_width)
@@ -40,21 +61,23 @@ class Player(Actor):
             self.vy = velocity
 
     def move(self, distance):
-        old_blit_flags = self.blit_flags
-        if distance < 0:
-            self.blit_flags |= HFLIP
-        if distance > 0:
-            self.blit_flags &= ~HFLIP
-        turned = self.blit_flags != old_blit_flags
+        was_standing = self.action == "idle"
+        self.last_turned += 1
+        if distance:
+            self.held += 1
+            self.facing = 1 if distance > 0 else -1
+        elif self.held:
+            self.held = 0
 
-        if distance and not turned:
-            self.step(distance)
+        walking = distance and (not was_standing or self.last_turned >= TURN_DELAY)
+        if walking:
+            self.walked += 1
+            self.step(distance * min(1, self.walked / WALK_RAMP))
+        else:
+            self.walked = 0
 
         if self.is_on_ground():
-            if distance == 0:
-                self.action = "idle"
-            else:
-                self.action = "walk"
+            self.action = "walk" if walking else "idle"
 
         if self.vy < 0:
             self.action = "jump"
