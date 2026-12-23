@@ -25,8 +25,6 @@ class Actor:
     for scenery that stays where it was put.
     """
 
-    MAX_VELOCITY = 100
-
     def __init__(self, art, x, y=None, action="idle"):
         self.art = art
         self.action = action

@@ -16,9 +16,7 @@ CHAR_FOOT_INSET = 3  # the frame is wider than the character's feet
 level_tiles = load_sheet("tileset.16bpp")
 spritesheet(level_tiles)
 
-player = Player(
-    adventurer, CHAR_SCREEN_CENTER, action="walk", foot_inset=CHAR_FOOT_INSET
-)
+player = Player(adventurer, CHAR_SCREEN_CENTER, foot_inset=CHAR_FOOT_INSET)
 ui = UI()
 ball = Ball(CHAR_SCREEN_CENTER + 10)
 actors = [player, ball]

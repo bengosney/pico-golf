@@ -20,4 +20,3 @@ repos:
         entry: ty check
         language: system
         types_or: [python, pyi]
-        pass_filenames: false
