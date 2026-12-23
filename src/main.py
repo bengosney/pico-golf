@@ -1,8 +1,10 @@
-from actor import GRAVITY, load_sheet
+from actor import GRAVITY
 from actors.ball import Ball
 from debug import render_debug
 from level import COLUMNS, LEVEL_SIZE, SCREEN_SIZE, SPRITE_SIZE, heights
 from player import CLUB_STATS, Player
+from prop import load_sheet
+from props.tree import Tree
 from sprites.adventurer import adventurer
 from ui import UI
 
@@ -19,7 +21,9 @@ spritesheet(level_tiles)
 player = Player(adventurer, CHAR_SCREEN_CENTER, foot_inset=CHAR_FOOT_INSET)
 ui = UI()
 ball = Ball(CHAR_SCREEN_CENTER + 10)
-actors = [player, ball]
+
+tree = Tree(48)
+actors = [tree, player, ball]
 camera_x = 0
 
 
