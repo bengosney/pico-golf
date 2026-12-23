@@ -27,8 +27,10 @@ class Actor:
 
     MAX_VELOCITY = 100
 
-    def __init__(self, art, x, y=None):
+    def __init__(self, art, x, y=None, action="idle"):
         self.art = art
+        self.action = action
+        self.last_idle = 0  # updates since the action was last idle
         self.sheet = load_sheet(art.SHEET, art.SHEET_WIDTH, art.SHEET_HEIGHT)
         self.blit_flags = 0
         self.x = float(x)
@@ -76,7 +78,7 @@ class Actor:
         return ground_at(x, self.art.FRAME_WIDTH)
 
     def current_frames(self):
-        return self.art.ACTIONS["idle"]
+        return self.art.ACTIONS[self.action]
 
     def is_on_ground(self) -> bool:
         return self.last_on_ground == 0
@@ -91,6 +93,7 @@ class Actor:
         return True
 
     def update(self):
+        self.last_idle = 0 if self.action == "idle" else self.last_idle + 1
         if not self.step(self.vx):
             self.vx = -self.vx * self.bounce
 

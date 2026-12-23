@@ -24,7 +24,6 @@ class Player(Actor):
     """An actor that walks and jumps, picking its animation from what it's doing."""
 
     def __init__(self, art, x, action="idle", foot_inset=0):
-        self.action = action
         self.foot_inset = foot_inset  # for frames wider than the character's feet
         self.foot_width = art.FRAME_WIDTH - 2 * foot_inset
         self.club = DRIVER
@@ -33,7 +32,7 @@ class Player(Actor):
         self.last_turned = 0  # frames since facing last changed
         self.held = 0  # frames left or right has been held
         self.walked = 0  # frames since starting to walk
-        super().__init__(art, x)  # places the player using ground_under
+        super().__init__(art, x, action=action)  # places the player using ground_under
 
     @property
     def facing(self):
@@ -53,15 +52,12 @@ class Player(Actor):
     def ground_under(self, x):
         return ground_at(x + self.foot_inset, self.foot_width)
 
-    def current_frames(self):
-        return self.art.ACTIONS[self.action]
-
     def jump(self, velocity):
         if self.last_on_ground < 5 and self.vy >= 0:
             self.vy = velocity
 
     def move(self, distance):
-        was_standing = self.action == "idle"
+        was_standing = self.last_idle == 0
         self.last_turned += 1
         if distance:
             self.held += 1
