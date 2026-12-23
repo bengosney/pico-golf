@@ -10,7 +10,9 @@ PACKAGES := $(filter-out __pycache__,$(notdir $(patsubst %/,%,$(wildcard src/*/)
 PACKAGE_SRC := $(foreach package,$(PACKAGES),$(wildcard src/$(package)/*.py))
 ASSETS := $(sort $(wildcard assets/*) assets/tileset.16bpp)
 PROPS_PXO := $(wildcard raw_assets/props/*.pxo)
-PROPS := $(sort $(wildcard raw_assets/props/*.png) $(PROPS_PXO:.pxo=.png) $(PROPS_PXO:.pxo=.json))
+BUSH_SIZES := 8x16 16x16 32x16
+BUSHES := $(foreach size,$(BUSH_SIZES),raw_assets/props/bush_$(size).png)
+PROPS := $(sort $(wildcard raw_assets/props/*.png) $(PROPS_PXO:.pxo=.png) $(PROPS_PXO:.pxo=.json) $(BUSHES))
 DEPLOY_LOG := deploy.log
 
 .PHONY: deploy redeploy run ls repl reset help assets builtins
@@ -65,6 +67,10 @@ assets/adventurer.16bpp src/sprites/adventurer.py &: tools/character.py $(wildca
 
 assets/props.16bpp src/sprites/props.py &: tools/props.py tools/character.py $(PROPS)
 	uv run tools/props.py raw_assets/props
+
+# bush_<width>x<height>.png, from BUSH_SIZES
+raw_assets/props/bush_%.png: tools/bushes.py
+	uv run tools/bushes.py $(subst x, ,$*) $@
 
 raw_assets/%.png raw_assets/%.json: raw_assets/%.pxo
 	$(PIXELORAMA) --headless --quit -- --export --spritesheet --json -o $(CURDIR)/raw_assets/$*.png $(CURDIR)/$<
