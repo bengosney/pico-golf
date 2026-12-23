@@ -6,6 +6,7 @@ TILEGEN := uvx --from git+https://github.com/bengosney/tileset.git tileset
 PIXELORAMA ?= flatpak run --filesystem=$(CURDIR) com.orama_interactive.Pixelorama
 
 SRC := $(wildcard src/*.py)
+SPRITES := $(wildcard src/sprites/*.py)
 ASSETS := $(sort $(wildcard assets/*) assets/tileset.16bpp)
 EQUIPMENT_PXO := $(wildcard raw_assets/equipment/*.pxo)
 EQUIPMENT := $(sort $(wildcard raw_assets/equipment/*.png) $(EQUIPMENT_PXO:.pxo=.png) $(EQUIPMENT_PXO:.pxo=.json))
@@ -22,8 +23,10 @@ redeploy:
 	$(MAKE) deploy
 
 # The log's modified time is how make knows which files have changed
-$(DEPLOY_LOG): $(SRC) $(ASSETS)
-	$(MPREMOTE) fs cp $? :
+# fs cp flattens paths, so the sprites package is copied into its own folder
+$(DEPLOY_LOG): $(SRC) $(SPRITES) $(ASSETS)
+	$(if $(filter-out $(SPRITES),$?),$(MPREMOTE) fs cp $(filter-out $(SPRITES),$?) :)
+	$(if $(filter $(SPRITES),$?),$(MPREMOTE) exec "import os; 'sprites' in os.listdir() or os.mkdir('sprites')" + fs cp $(filter $(SPRITES),$?) :sprites/)
 	@for file in $?; do echo "$$(date '+%F %T') $$file" >> $@; done
 
 ## Deploy changed files and run main.py
@@ -50,10 +53,10 @@ help:
 assets: assets/tileset.16bpp assets/adventurer.16bpp assets/equipment.16bpp
 
 
-assets/adventurer.16bpp src/adventurer.py &: tools/character.py $(wildcard raw_assets/adventurer/*.png)
+assets/adventurer.16bpp src/sprites/adventurer.py &: tools/character.py $(wildcard raw_assets/adventurer/*.png)
 	uv run tools/character.py raw_assets/adventurer
 
-assets/equipment.16bpp src/equipment.py &: tools/equipment.py tools/character.py $(EQUIPMENT)
+assets/equipment.16bpp src/sprites/equipment.py &: tools/equipment.py tools/character.py $(EQUIPMENT)
 	uv run tools/equipment.py raw_assets/equipment
 
 raw_assets/%.png raw_assets/%.json: raw_assets/%.pxo

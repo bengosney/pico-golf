@@ -119,7 +119,7 @@ def main() -> None:
     name = args.source.name
     sheet_name = f"{name}.16bpp"
     sheet_path = Path("assets") / sheet_name
-    module_path = Path("src") / f"{name}.py"
+    module_path = Path("src") / "sprites" / f"{name}.py"
     write_pixels(sheet_path, sheet)
     write_module(module_path, sheet_name, sheet.height, items, placed)
     print(f"{len(items)} items: wrote {sheet_path} and {module_path}")
