@@ -77,8 +77,6 @@ def update(tick):
         player.club = CLUB_STATS[(current - 1) % len(CLUB_STATS)]
 
     player.move(distance)
-    if distance:
-        player.blit_flags = distance < 0
 
     for actor in actors:
         actor.update()

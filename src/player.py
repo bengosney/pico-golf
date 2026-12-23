@@ -40,12 +40,15 @@ class Player(Actor):
             self.vy = velocity
 
     def move(self, distance):
-        self.step(distance)
-
-        if distance > 0:
-            self.blit_flags |= HFLIP
+        old_blit_flags = self.blit_flags
         if distance < 0:
+            self.blit_flags |= HFLIP
+        if distance > 0:
             self.blit_flags &= ~HFLIP
+        turned = self.blit_flags != old_blit_flags
+
+        if distance and not turned:
+            self.step(distance)
 
         if self.is_on_ground():
             if distance == 0:
