@@ -31,3 +31,10 @@ def ground_at(x, width):
     first = int(x // SPRITE_SIZE)
     last = int((x + width - 1) // SPRITE_SIZE)
     return min(heights[column % LEVEL_SIZE] for column in range(first, last + 1))
+
+
+def heights_under(x, width):
+    """Return every ground height under a span of pixels starting at this x."""
+    first = int(x // SPRITE_SIZE)
+    last = int((x + width - 1) // SPRITE_SIZE)
+    return {heights[column % LEVEL_SIZE] for column in range(first, last + 1)}

@@ -4,7 +4,7 @@ from debug import render_debug
 from level import COLUMNS, LEVEL_SIZE, SCREEN_SIZE, SPRITE_SIZE, heights
 from player import CLUB_STATS, Player
 from prop import load_sheet
-from props.foliage import Bush, Tree
+from props.foliage import Scenery
 from sprites.adventurer import adventurer
 from ui import UI
 
@@ -22,9 +22,8 @@ player = Player(adventurer, CHAR_SCREEN_CENTER, foot_inset=CHAR_FOOT_INSET)
 ui = UI()
 ball = Ball(CHAR_SCREEN_CENTER + 10)
 
-tree = Tree(48)
-bush = Bush(16, 48)
-actors = [tree, bush, player, ball]
+scenery = Scenery()
+actors = [player, ball]
 camera_x = 0
 
 
@@ -110,6 +109,9 @@ def draw(tick):
             x + crop,
             height,
         )
+
+    ## Scenery, after all the ground so later columns don't cover it
+    scenery.draw(camera_x)
 
     ## Actors
     for actor in actors:
