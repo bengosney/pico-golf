@@ -12,7 +12,7 @@ EQUIPMENT_PXO := $(wildcard raw_assets/equipment/*.pxo)
 EQUIPMENT := $(sort $(wildcard raw_assets/equipment/*.png) $(EQUIPMENT_PXO:.pxo=.png) $(EQUIPMENT_PXO:.pxo=.json))
 DEPLOY_LOG := deploy.log
 
-.PHONY: deploy redeploy run ls repl reset help assets
+.PHONY: deploy redeploy run ls repl reset help assets builtins
 
 ## Copy files changed since the last deploy to the PicoSystem
 deploy: $(DEPLOY_LOG)
@@ -48,6 +48,10 @@ reset:
 ## Show this help
 help:
 	@awk '/^## / { desc = substr($$0, 4); next } /^[a-z-]+:/ && desc { sub(/:.*/, ""); printf "%-8s %s\n", $$0, desc } { desc = "" }' $(MAKEFILE_LIST)
+
+## Copy the PicoSystem globals in __builtins__.pyi into ruff's config
+builtins:
+	python3 tools/ruff_builtins.py
 
 ## Rebuild the sprite sheets and their modules
 assets: assets/tileset.16bpp assets/adventurer.16bpp assets/equipment.16bpp
